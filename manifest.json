@@ -6,7 +6,7 @@
   "permissions": ["identity"],
   "host_permissions": ["https://www.googleapis.com/*", "https://api.tfl.gov.uk/*"],
   "oauth2": {
-    "client_id": "845151560112-f7okrmim29ej8uj22uetp4vlqa9jr7c5.apps.googleusercontent.com.apps.googleusercontent.com",
+    "client_id": "845151560112-f7okrmim29ej8uj22uetp4vlqa9jr7c5.apps.googleusercontent.com",
     "scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
   }
 }
