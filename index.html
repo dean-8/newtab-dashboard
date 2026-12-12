@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111111">
-<title>New tab</title>
+<title>Dashboard</title>
+<link rel="icon" href="icons/icon48.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,12 +19,18 @@
   </form>
 </header>
 <main>
-  <section class="clock" id="clock"></section>
-  <section class="today"><h2>Today</h2><div id="events"></div></section>
+  <section class="now">
+    <div class="clock" id="clock"></div>
+    <div class="counts" id="counts"></div>
+  </section>
+  <section class="week"><h2>This week</h2><div id="events"></div></section>
   <section class="transit"><h2>Your lines</h2><div id="lines" aria-live="polite"></div></section>
-  <section class="counts" id="counts"></section>
-  <section class="mail"><h2>Inbox</h2><div id="inbox"></div><h2>Updates</h2><div id="updates"></div></section>
 </main>
+<section class="arrivals"><h2>Arrivals</h2><div id="arrivals"></div></section>
+<section class="mail">
+  <div><h2>Inbox</h2><div id="inbox"></div></div>
+  <div><h2>Updates</h2><div id="updates"></div></div>
+</section>
 <footer>
   <nav id="links" aria-label="Pinned links"></nav>
   <button type="button" disabled title="Not built yet">Customise</button>

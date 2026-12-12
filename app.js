@@ -6,6 +6,15 @@ const CONFIG = {
     ['Later exam', '2027-02-11']
   ],
   lines: ['central', 'victoria', 'jubilee', 'elizabeth'],
+  stops: [
+    { name: 'Finchley Central (southbound)', id: '940GZZLUFYC', dir: 'southbound' },
+    { name: 'Finchley Central (northbound)', id: '940GZZLUFYC', dir: 'northbound' },
+    { name: 'Long Lane (Stop A)', id: '490009322A' },
+    { name: 'Long Lane (Stop L)', id: '490009322S2' },
+    { name: 'Long Lane (Stop B)', id: '490009322B' },
+    { name: 'Victoria Park (Stop MM)', id: '490006642S' }
+  ],
+  location: { lat: 51.60505, lon: -0.18710 },
   links: [
     ['Gmail', 'https://mail.google.com'],
     ['Calendar', 'https://calendar.google.com'],
@@ -51,25 +60,70 @@ async function loadLines() {
   }
 }
 
+const TUBE = { Northern: 'N', Victoria: 'V', Central: 'Ce', Jubilee: 'J', Elizabeth: 'E',
+  Piccadilly: 'P', District: 'D', Circle: 'Ci', Bakerloo: 'B', Metropolitan: 'M',
+  'Hammersmith & City': 'H', Overground: 'O', 'Waterloo & City': 'W&C' };
+const shortLine = n => TUBE[n] || n;
+const shortDest = d => d.replace(/ Underground Station$/, '').replace(/ Station$/, '');
+
+async function loadArrivals() {
+  try {
+    const results = await Promise.all(CONFIG.stops.map(async ({ name, id, dir }) => {
+      const res = await fetch(`https://api.tfl.gov.uk/StopPoint/${id}/Arrivals`);
+      if (!res.ok) throw new Error(`Arrivals ${res.status} for ${name}`);
+      let arr = await res.json();
+      if (dir) arr = arr.filter(a => (a.platformName || '').toLowerCase().includes(dir));
+      arr.sort((a, b) => a.timeToStation - b.timeToStation);
+      return { name, arr: arr.slice(0, 3) };
+    }));
+    $('arrivals').replaceChildren(...results.map(({ name, arr }) => {
+      const tile = el('div', '', 'tile');
+      tile.append(el('div', name, 'tname'));
+      if (!arr.length) tile.append(el('div', 'No arrivals', 'arr'));
+      for (const a of arr) {
+        tile.append(el('div', '', 'arr'));
+        const line = tile.lastChild;
+        const mins = Math.max(0, Math.round(a.timeToStation / 60) - 1);
+        line.append(el('span', shortLine(a.lineName), 'line'), el('span', shortDest(a.destinationName), 'dest'),
+          el('span', mins === 0 ? 'due' : `${mins} min`, 'eta'));
+      }
+      return tile;
+    }));
+  } catch (err) {
+    console.error('Arrivals failed:', err);
+    $('arrivals').replaceChildren(el('div', 'Arrivals unavailable', 'tile'));
+  }
+}
+
 // interactive = false: silent refresh, no sign-in popup.
 // interactive = true: only from the button click, shows Google's sign-in if needed.
 async function loadEvents(interactive = false) {
   try {
     const { token } = await chrome.identity.getAuthToken({ interactive });
-    const start = new Date(); start.setHours(0, 0, 0, 0);
-    const end = new Date(start); end.setDate(end.getDate() + 1);
+
+    // Monday 00:00 to next Monday 00:00 (week runs Mon-Sun)
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
     const url = 'https://www.googleapis.com/calendar/v3/calendars/primary/events?' +
       new URLSearchParams({ timeMin: start.toISOString(), timeMax: end.toISOString(),
-        singleEvents: 'true', orderBy: 'startTime', maxResults: '5' });
+        singleEvents: 'true', orderBy: 'startTime', maxResults: '25' });
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`Calendar API ${res.status}`);
     const { items = [] } = await res.json();
+
     $('events').replaceChildren(...(items.length ? items : [null]).map(ev => {
-      if (!ev) return row(el('span', 'Nothing today'));
+      if (!ev) return row(el('span', 'Nothing this week'));
+      const d = ev.start.dateTime ? new Date(ev.start.dateTime) : new Date(ev.start.date + 'T00:00:00');
+      const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
       const time = ev.start.dateTime
-        ? new Date(ev.start.dateTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
         : 'All day';
-      return row(el('span', time), el('span', ev.summary || '(no title)'));
+      return row(el('span', day, 'day'), el('span', time), el('span', ev.summary || '(no title)'));
     }));
   } catch (err) {
     console.error('Calendar failed:', err);
@@ -89,7 +143,8 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
 });
 
-tick(); hint(); loadLines(); loadEvents();
+tick(); hint(); loadLines(); loadEvents(); loadArrivals();
 setInterval(tick, 10000);
 setInterval(loadLines, 120000);
 setInterval(loadEvents, 300000);
+setInterval(loadArrivals, 60000);
