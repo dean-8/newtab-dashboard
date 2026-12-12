@@ -28,7 +28,7 @@ function tick() {
     const days = Math.round((Date.parse(iso) - today) / 864e5);
     const box = el('div');
     const when = fmt(new Date(iso), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-    box.append(el('b', Math.max(days, 0)), el('p', name), el('small', (days < 0 ? 'passed, ' : 'days, ') + when));
+    box.append(el('b', Math.abs(days)), el('p', name), el('small', (days < 0 ? 'days ago, ' : 'days, ') + when));
     return box;
   }));
 }
@@ -45,21 +45,24 @@ async function loadLines() {
       return row(swatch, el('span', line.name.replace(' line', '')),
         el('span', status.statusSeverityDescription, status.statusSeverity === 10 ? '' : 'bad'));
     }));
-  } catch {
+  } catch (err) {
+    console.error('TfL failed:', err);
     $('lines').replaceChildren(row(el('span', 'Status unavailable. Retrying shortly.')));
   }
 }
 
-async function loadEvents() {
+// interactive = false: silent refresh, no sign-in popup.
+// interactive = true: only from the button click, shows Google's sign-in if needed.
+async function loadEvents(interactive = false) {
   try {
-    const { token } = await chrome.identity.getAuthToken({ interactive: true });
+    const { token } = await chrome.identity.getAuthToken({ interactive });
     const start = new Date(); start.setHours(0, 0, 0, 0);
     const end = new Date(start); end.setDate(end.getDate() + 1);
     const url = 'https://www.googleapis.com/calendar/v3/calendars/primary/events?' +
       new URLSearchParams({ timeMin: start.toISOString(), timeMax: end.toISOString(),
         singleEvents: 'true', orderBy: 'startTime', maxResults: '5' });
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error(res.status);
+    if (!res.ok) throw new Error(`Calendar API ${res.status}`);
     const { items = [] } = await res.json();
     $('events').replaceChildren(...(items.length ? items : [null]).map(ev => {
       if (!ev) return row(el('span', 'Nothing today'));
@@ -68,8 +71,11 @@ async function loadEvents() {
         : 'All day';
       return row(el('span', time), el('span', ev.summary || '(no title)'));
     }));
-  } catch {
-    $('events').replaceChildren(row(el('span', 'Calendar unavailable. Click to retry.')));
+  } catch (err) {
+    console.error('Calendar failed:', err);
+    const btn = el('button', interactive ? 'Calendar unavailable. Retry' : 'Connect Google Calendar');
+    btn.onclick = () => loadEvents(true);
+    $('events').replaceChildren(row(btn));
   }
 }
 
