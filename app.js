@@ -50,7 +50,29 @@ async function loadLines() {
   }
 }
 
-$('events').replaceChildren(row(el('span', 'Calendar not connected')));
+async function loadEvents() {
+  try {
+    const { token } = await chrome.identity.getAuthToken({ interactive: true });
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const end = new Date(start); end.setDate(end.getDate() + 1);
+    const url = 'https://www.googleapis.com/calendar/v3/calendars/primary/events?' +
+      new URLSearchParams({ timeMin: start.toISOString(), timeMax: end.toISOString(),
+        singleEvents: 'true', orderBy: 'startTime', maxResults: '5' });
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(res.status);
+    const { items = [] } = await res.json();
+    $('events').replaceChildren(...(items.length ? items : [null]).map(ev => {
+      if (!ev) return row(el('span', 'Nothing today'));
+      const time = ev.start.dateTime
+        ? new Date(ev.start.dateTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        : 'All day';
+      return row(el('span', time), el('span', ev.summary || '(no title)'));
+    }));
+  } catch {
+    $('events').replaceChildren(row(el('span', 'Calendar unavailable. Click to retry.')));
+  }
+}
+
 for (const id of ['inbox', 'updates']) $(id).replaceChildren(row(el('span', 'Email not connected')));
 $('links').replaceChildren(...CONFIG.links.map(([name, href]) => Object.assign(el('a', name), { href })));
 
@@ -61,6 +83,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
 });
 
-tick(); hint(); loadLines();
+tick(); hint(); loadLines(); loadEvents();
 setInterval(tick, 10000);
 setInterval(loadLines, 120000);
+setInterval(loadEvents, 300000);
