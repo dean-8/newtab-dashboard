@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<title>New tab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="date" id="date"></div>
+  <form class="search" action="https://www.google.com/search">
+    <input id="q" name="q" aria-label="Search the web" placeholder="Search the web">
+    <kbd id="hint" hidden>/</kbd>
+  </form>
+</header>
+<main>
+  <section class="clock" id="clock"></section>
+  <section class="today"><h2>Today</h2><div id="events"></div></section>
+  <section class="transit"><h2>Your lines</h2><div id="lines" aria-live="polite"></div></section>
+  <section class="counts" id="counts"></section>
+  <section class="mail"><h2>Inbox</h2><div id="inbox"></div><h2>Updates</h2><div id="updates"></div></section>
+</main>
+<footer>
+  <nav id="links" aria-label="Pinned links"></nav>
+  <button type="button" disabled title="Not built yet">Customise</button>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
