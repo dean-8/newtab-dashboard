@@ -8,11 +8,11 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["identity"],
-  "host_permissions": ["https://www.googleapis.com/*", "https://api.tfl.gov.uk/*", "https://api.open-meteo.com/*"],
+  "permissions": ["identity", "geolocation"],
+  "host_permissions": ["https://www.googleapis.com/*", "https://gmail.googleapis.com/*", "https://api.tfl.gov.uk/*", "https://api.open-meteo.com/*", "https://geocoding-api.open-meteo.com/*"],
   "oauth2": {
-  "client_id": "845151560112-f7okrmim29ej8uj22uetp4vlqa9jr7c5.apps.googleusercontent.com",
-  "scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+    "client_id": "845151560112-f7okrmim29ej8uj22uetp4vlqa9jr7c5.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/calendar.readonly", "https://www.googleapis.com/auth/gmail.readonly"]
   }
 }
 

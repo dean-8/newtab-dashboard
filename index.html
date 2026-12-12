@@ -11,26 +11,33 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="date" id="date"></div>
-  <form class="search" action="https://www.google.com/search">
-    <input id="q" name="q" aria-label="Search the web" placeholder="Search the web">
-    <kbd id="hint" hidden>/</kbd>
-  </form>
-</header>
-<main>
-  <section class="now">
+<div class="page">
+  <header>
+    <div class="date" id="date"></div>
     <div class="clock" id="clock"></div>
-    <div class="counts" id="counts"></div>
-  </section>
-  <section class="week"><h2>This week</h2><div id="events"></div></section>
-  <section class="transit"><h2>Your lines</h2><div id="lines" aria-live="polite"></div></section>
-</main>
-<section class="arrivals"><h2>Arrivals</h2><div id="arrivals"></div></section>
-<section class="mail">
-  <div><h2>Inbox</h2><div id="inbox"></div></div>
-  <div><h2>Updates</h2><div id="updates"></div></div>
-</section>
+    <form class="search" action="https://www.google.com/search">
+      <input id="q" name="q" aria-label="Search the web" placeholder="Search the web">
+      <kbd id="hint" hidden>/</kbd>
+    </form>
+  </header>
+
+  <div id="grid">
+    <section class="weather widget" id="weather" data-id="weather"></section>
+    <section class="week widget" data-id="calendar">
+      <h2>This week</h2><div id="events"></div>
+    </section>
+    <section class="arrivals widget" data-id="arrivals">
+      <h2>Arrivals</h2><div id="arrivals"></div>
+    </section>
+    <section class="mailbox widget" data-id="inbox">
+      <h2>Inbox</h2><div id="inbox"></div>
+    </section>
+    <section class="mailbox widget" data-id="updates">
+      <h2>Updates</h2><div id="updates"></div>
+    </section>
+  </div>
+</div>
+
 <footer>
   <nav id="links" aria-label="Pinned links"></nav>
   <button type="button" disabled title="Not built yet">Customise</button>

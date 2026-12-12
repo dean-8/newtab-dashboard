@@ -1,66 +1,177 @@
-:root{--bg:#111;--surface:#181818;--ink:#E8E4DC;--muted:#8C8881;--label:#85837F;--line:1px solid #242424;color-scheme:dark}
+/* =========================================================
+   1. Base: colours, fonts, global resets
+   ========================================================= */
+:root{
+  --bg:#111;
+  --surface:#181818;
+  --ink:#E8E4DC;
+  --muted:#8C8881;
+  --label:#85837F;
+  --line:1px solid #242424;
+  --line-soft:1px solid #1c1c1c;
+  --blue:#4DA3E0;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px 'Schibsted Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;display:flex;flex-direction:column}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:15px 'Schibsted Grotesk',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  min-height:100vh;
+  padding-bottom:44px;           /* room for the fixed footer */
+  display:flex;flex-direction:column;
+}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 [hidden]{display:none!important}
+button{padding:0 20px;background:none;border:0;border-left:1px solid #333;color:var(--muted);font:inherit;font-size:14px}
 
-header{display:grid;grid-template-columns:1fr 1fr;height:56px;border-bottom:var(--line)}
+/* Shared section heading (calendar, arrivals, mail) */
+h2{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--label);padding:12px 24px 8px}
+
+/* Centred page wrapper (width is set from JavaScript) */
+.page{margin:0 auto;width:100%}
+
+/* =========================================================
+   2. Header: date | clock | search
+   ========================================================= */
+header{display:grid;grid-template-columns:1fr auto 1fr;height:64px;border-bottom:var(--line)}
 .date{display:flex;align-items:center;padding:0 24px;font-size:20px;border-right:var(--line)}
+.clock{display:flex;align-items:center;justify-content:center;padding:0 40px;font-size:40px;font-weight:500;letter-spacing:-.03em;border-right:var(--line)}
 .search{display:flex;align-items:center;align-self:center;margin:0 24px;border-bottom:1px solid #333}
 .search input{flex:1;min-width:0;height:36px;background:none;border:0;color:inherit;font:inherit;font-size:15px}
 kbd{border:1px solid #5C5954;border-radius:2px;padding:1px 7px;font-size:12px;font-family:inherit;color:var(--muted)}
 
-main{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:var(--line)}
-main>section{border-right:var(--line);min-width:0}
-main>section:last-child{border-right:0}
-.clock{padding:16px 24px 12px;font-size:72px;font-weight:500;letter-spacing:-.03em;line-height:1}
-.counts{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--line)}
-.counts>div{padding:12px 16px 14px;border-right:var(--line)}
-.counts>div:last-child{border-right:0}
-.counts b{display:block;font-size:40px;font-weight:500;line-height:1;letter-spacing:-.04em}
-.counts p{font-size:14px;font-weight:500;margin-top:8px}
-small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* =========================================================
+   3. Main row: weather (left) and calendar (right)
+   ========================================================= */
 
-h2{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--label);padding:12px 24px 8px}
-.row{display:flex;align-items:center;gap:10px;padding:6px 24px;border-top:1px solid #1c1c1c;font-size:15px}
-.row .day{width:44px;flex:none;font-size:13px;color:var(--muted)}
-.row .time{width:44px;flex:none}
-.row i{width:20px;height:3px;flex:none}
-.row .bad{color:#E0A030}
-.transit .row span:last-child{margin-left:auto;font-size:13px;color:var(--muted)}
-.transit .row .bad{color:#E0A030}
-.week .row span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Calendar rows */
+.row{display:flex;align-items:center;gap:8px;padding:6px 24px;border-top:var(--line-soft);font-size:15px}
+.week .row>span:nth-child(-n+2){flex:none;white-space:nowrap}
+.week .row>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .day{font-size:13px;color:var(--muted)}
+
+/* =========================================================
+   4. Weather
+   ========================================================= */
+.weather{border-right:var(--line);display:flex;flex-direction:column}
+
+/* Section label row, with location button on the right */
+.wlabel{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--label);padding:8px 24px 4px}
+.wtoggle{background:none;border:1px solid #333;border-radius:2px;color:var(--muted);font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;cursor:pointer}
+.wtoggle:hover{color:var(--ink);border-color:var(--ink)}
+
+/* Top block: current conditions (left) and 5-day forecast (right) */
+.w-top{display:grid;grid-template-columns:auto minmax(0,1fr);border-top:var(--line-soft)}
+
+/* Left: current temperature and summary */
+.w-hero{padding:0 24px 8px;border-right:var(--line);display:flex;flex-direction:column;gap:8px}
+.w-heroRow{display:flex;align-items:flex-end;gap:10px}
+.w-heroRow svg{flex:none;width:clamp(30px,4vw,50px);height:clamp(30px,4vw,50px)}
+.w-temp{font-size:clamp(40px,4.2vw,56px);font-weight:500;line-height:.9;letter-spacing:-.04em}
+.w-sum{font-size:13px;color:var(--muted)}
+
+/* Right: 5-day forecast, one grid used for both the heading and rows */
+.w-daily{min-width:0;overflow:hidden;padding:0 24px 4px}
+.w-dayhead,.w-day{display:grid;grid-template-columns:minmax(0,40px) 18px minmax(0,36px) minmax(0,1fr) minmax(0,40px) minmax(0,40px);align-items:center;gap:6px}
+.w-dayhead{padding:0 0 2px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label)}
+.w-day{padding:2px 0;border-top:var(--line-soft);font-size:13px}
+.w-rain{font-size:13px;color:var(--blue)}
+.w-lo,.w-hi{text-align:right}
+.w-lo{color:var(--muted)}
+.w-hi{font-weight:600}
+
+/* Bottom: next 6 hours */
+.w-hours{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:var(--line)}
+.w-hour{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 2px;border-right:var(--line-soft)}
+.w-hour:last-child{border-right:0}
+.w-time{font-size:13px;color:var(--muted)}
+.w-ht{font-size:13px;font-weight:500}
+.w-hrain{font-size:13px;color:var(--blue);min-height:16px}
+
+/* Weather icons in the forecast rows (the hero icon keeps its 34px size) */
+.w-day svg,.w-hour svg{width:18px;height:18px}
+
+/* =========================================================
+   5. Arrivals grid (3 columns)
+   ========================================================= */
 .arrivals{border-bottom:var(--line)}
 #arrivals{display:grid;grid-template-columns:repeat(3,1fr)}
 .tile{padding:0 24px 8px;border-right:var(--line);border-top:var(--line);min-width:0}
 .tile:nth-child(3n){border-right:0}
-.tname{font-size:13px;font-weight:600;padding:10px 0 4px}
-.arr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:4px 0;font-size:14px;border-top:1px solid #1c1c1c}
+.tname{font-size:13px;font-weight:600;padding:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:4px 0;font-size:14px;border-top:var(--line-soft)}
+.arr .line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--label)}
 .arr .dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arr .eta{font-size:13px;color:var(--muted)}
 
-.mail{display:grid;grid-template-columns:1fr 1fr;border-bottom:var(--line)}
-.mail>div{border-right:var(--line)}
-.mail>div:last-child{border-right:0}
+/* =========================================================
+   6. Mail (inbox and updates)
+   ========================================================= */
 
-footer{display:flex;justify-content:space-between;align-items:stretch;background:var(--surface);height:44px}
+
+.mrow{display:flex;align-items:flex-start;gap:12px;padding:8px 24px;border-top:var(--line-soft);color:inherit;text-decoration:none}
+.mrow:hover{background:#161616;text-decoration:none}
+.mdot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:6px}
+.mrow.unread .mdot{background:var(--blue)}
+.mrow.read .mdot{border:1px solid #5C5954}
+.mbody{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mfrom{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.msub{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.mrow.unread .mfrom{color:var(--ink);font-weight:600}
+.mrow.read .msub{color:var(--muted)}
+
+/* =========================================================
+   7. Footer (fixed to the bottom of the window)
+   ========================================================= */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-between;align-items:stretch;background:var(--surface);border-top:var(--line);height:44px}
 nav{display:flex}
 nav a{display:flex;align-items:center;padding:0 20px;border-right:var(--line);font-size:14px}
-button{padding:0 20px;background:none;border:0;border-left:1px solid #333;color:var(--muted);font:inherit;font-size:14px}
 
+/* =========================================================
+   8. Narrow screens: stack everything into one column
+   ========================================================= */
 @media (max-width:800px){
-  main{grid-template-columns:1fr}
-  main>section{border-right:0;border-bottom:var(--line)}
+  header{grid-template-columns:1fr;height:auto}
+  .date{border-right:0;border-bottom:var(--line);padding:12px 24px}
+  .clock{border-right:0;justify-content:flex-start;padding:12px 24px;border-bottom:var(--line)}
+  .search{margin:12px 24px}
+
+  .weather{border-right:0;border-bottom:var(--line)}
+  .w-top{grid-template-columns:1fr}
+  .w-hero{border-right:0;border-bottom:var(--line)}
+  .w-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .w-hour:nth-child(n+5){display:none}
+
   #arrivals{grid-template-columns:1fr 1fr}
   .tile:nth-child(3n){border-right:var(--line)}
   .tile:nth-child(2n){border-right:0}
-  .mail{grid-template-columns:1fr}
 }
 
-.arr{grid-template-columns:32px minmax(0,1fr) auto}
-.arr .line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--label)}
-footer{position:fixed;left:0;right:0;bottom:0;z-index:10}
-body{padding-bottom:44px}
+/* =========================================================
+   9. Snapping grid (12 columns)
+   Widgets are placed from app.js using inline grid-column and grid-row.
+   ========================================================= */
+
+/* Row height scales with the screen height, clamped so it never gets too tall or too short */
+:root{--row-min:clamp(120px,16vh,200px)}
+
+#grid{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-auto-rows:minmax(var(--row-min),auto);
+  border-bottom:var(--line);
+}
+
+/* Every widget gets the same dividers, so the grid reads as one surface */
+.widget{border-right:var(--line);border-bottom:var(--line);min-width:0;overflow:hidden}
+
+/* Narrow screens: ignore the grid and stack every widget in one column */
+@media (max-width:800px){
+  #grid{grid-template-columns:1fr;grid-auto-rows:auto}
+  #grid>.widget{grid-column:1 / -1 !important;grid-row:auto !important;border-right:0}
+}
